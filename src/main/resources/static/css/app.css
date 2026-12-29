@@ -51,3 +51,10 @@ button.secondary:hover { background: var(--page); }
 .home-top button { width: 100%; }
 .welcome-note { max-width: 42ch; margin: 18px 0 0; color: var(--muted); font-size: 1.1rem; line-height: 1.5; }
 @media (max-width: 560px) { .site-header { padding-inline: 20px; } .home-top { min-height: 0; align-items: flex-start; flex-direction: column; } .home-top form { width: 100%; } }
+
+.site-nav { display: flex; align-items: center; justify-content: flex-end; gap: clamp(14px, 2.4vw, 32px); }
+.nav-link { color: #424245; font-size: .82rem; font-weight: 450; white-space: nowrap; }
+.nav-link:hover { color: var(--accent); text-decoration: none; }
+.placeholder-card { min-height: 300px; display: flex; flex-direction: column; justify-content: center; }
+.placeholder-card h1 { max-width: 16ch; }
+@media (max-width: 720px) { .site-header { height: auto; min-height: 52px; flex-wrap: wrap; gap: 12px; padding-block: 12px; } .site-nav { width: 100%; justify-content: flex-start; overflow-x: auto; padding-bottom: 4px; } }

@@ -19,7 +19,7 @@ public class SignupController {
     }
 
     @ModelAttribute("roles")
-    Role[] roles() { return Role.values(); }
+    Role[] roles() { return new Role[] { Role.REQUIREMENTS_ENGINEER, Role.TEST_DESIGNER, Role.TEST_MANAGER, Role.TESTER }; }
 
     @GetMapping("/signup")
     String signup() { return "signup"; }
@@ -43,7 +43,7 @@ public class SignupController {
             error = "Use at least 12 characters and at most 72 bytes for your password.";
         } else if (!password.equals(confirmPassword)) {
             error = "Passwords do not match.";
-        } else if (selectedRole == null || !Arrays.asList(Role.values()).contains(selectedRole)) {
+        } else if (selectedRole == null || selectedRole == Role.ADMIN || !Arrays.asList(Role.REQUIREMENTS_ENGINEER, Role.TEST_DESIGNER, Role.TEST_MANAGER, Role.TESTER).contains(selectedRole)) {
             error = "Select a valid role.";
         } else if (accounts.existsByUsername(username)) {
             error = "This username is unavailable.";
@@ -62,3 +62,4 @@ public class SignupController {
         return "signup";
     }
 }
+

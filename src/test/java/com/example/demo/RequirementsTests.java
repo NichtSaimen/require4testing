@@ -132,6 +132,62 @@ class RequirementsTests {
                 .andExpect(status().isForbidden());
         org.junit.jupiter.api.Assertions.assertFalse(accounts.existsByUsername("newuser"));
     }
-}
 
+    @Test
+    void roleNavigationAndPageAccessMatchEachPublicRole() throws Exception {
+        assertRoleNavigation("REQUIREMENTS_ENGINEER",
+                new String[] {"Anforderungen"},
+                new String[] {"Testf\u00e4lle", "Testl\u00e4ufe", "Testdurchf\u00fchrung"},
+                new String[] {"/requirements"},
+                new String[] {"/test-cases", "/test-runs", "/execution"});
+
+        assertRoleNavigation("TEST_DESIGNER",
+                new String[] {"Anforderungen", "Testf\u00e4lle"},
+                new String[] {"Testl\u00e4ufe", "Testdurchf\u00fchrung"},
+                new String[] {"/requirements", "/test-cases"},
+                new String[] {"/test-runs", "/execution"});
+
+        assertRoleNavigation("TEST_MANAGER",
+                new String[] {"Testf\u00e4lle", "Testl\u00e4ufe"},
+                new String[] {"Anforderungen", "Testdurchf\u00fchrung"},
+                new String[] {"/test-cases", "/test-runs"},
+                new String[] {"/requirements", "/execution"});
+
+        assertRoleNavigation("TESTER",
+                new String[] {"Testdurchf\u00fchrung"},
+                new String[] {"Anforderungen", "Testf\u00e4lle", "Testl\u00e4ufe"},
+                new String[] {"/execution"},
+                new String[] {"/requirements", "/test-cases", "/test-runs"});
+
+        assertRoleNavigation("ADMIN",
+                new String[] {"Anforderungen", "Testf\u00e4lle", "Testl\u00e4ufe", "Testdurchf\u00fchrung"},
+                new String[] {},
+                new String[] {"/requirements", "/test-cases", "/test-runs", "/execution"},
+                new String[] {});
+    }
+
+    private void assertRoleNavigation(String role, String[] visibleLabels, String[] hiddenLabels,
+                                      String[] allowedPages, String[] forbiddenPages) throws Exception {
+        var principal = user("role-test-user").roles(role);
+
+        var homeResult = mvc.perform(get("/").with(principal))
+                .andExpect(status().isOk())
+                .andReturn();
+        String html = homeResult.getResponse().getContentAsString();
+        for (String label : visibleLabels) {
+            org.junit.jupiter.api.Assertions.assertTrue(html.contains(">" + label + "</a>"),
+                    role + " should see the " + label + " tab");
+        }
+        for (String label : hiddenLabels) {
+            org.junit.jupiter.api.Assertions.assertFalse(html.contains(">" + label + "</a>"),
+                    role + " should not see the " + label + " tab");
+        }
+        for (String page : allowedPages) {
+            mvc.perform(get(page).with(principal)).andExpect(status().isOk());
+        }
+        for (String page : forbiddenPages) {
+            mvc.perform(get(page).with(principal)).andExpect(status().isForbidden());
+        }
+    }
+}
 
