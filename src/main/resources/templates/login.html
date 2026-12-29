@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Anmelden')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main><section class="card">
+<p class="eyebrow">Willkommen zurück</p>
+<h1>Anmelden</h1>
+<p class="subtitle">Melde dich mit deinem Konto bei Require4Testing an.</p>
+<p class="notice success" th:if="${param.registered}" role="status">Konto erstellt. Du kannst dich jetzt anmelden.</p>
+<p class="notice error" th:if="${param.error}" role="alert">Benutzername oder Passwort ist ungültig.</p>
+<p class="notice success" th:if="${param.logout}" role="status">Du wurdest abgemeldet.</p>
+<form th:action="@{/login}" method="post">
+<div class="field"><label for="username">Benutzername</label><input id="username" name="username" autocomplete="username" required autofocus></div>
+<div class="field"><label for="password">Passwort</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+<button type="submit">Anmelden</button>
+</form>
+<p class="card-footer">Noch kein Konto? <a th:href="@{/signup}">Konto erstellen</a></p>
+</section></main>
+</body>
+</html>

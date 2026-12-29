@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Require4Testing'">Require4Testing</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<header class="site-header" th:fragment="header">
+    <a class="brand" th:href="@{/}">Require4Testing</a>
+    <a class="header-link" th:href="@{/login}">Testmanagement</a>
+</header>
+</html>

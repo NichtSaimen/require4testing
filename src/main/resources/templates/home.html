@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Startseite')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="wide"><section class="card home-top">
+<div>
+<p class="eyebrow">Require4Testing</p>
+<h1>Willkommen, <span th:text="${username}">Benutzer</span></h1>
+<p class="welcome-note">Du bist angemeldet. Dein Arbeitsbereich für Anforderungen und Tests ist bereit.</p>
+</div>
+<form th:action="@{/logout}" method="post"><button class="secondary" type="submit">Abmelden</button></form>
+</section></main>
+</body>
+</html>

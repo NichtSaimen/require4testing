@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Konto erstellen')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main><section class="card">
+<p class="eyebrow">Neu bei Require4Testing?</p>
+<h1>Konto erstellen</h1>
+<p class="subtitle">Lege dein Konto an und wähle deine Rolle im Projekt.</p>
+<p class="notice error" th:if="${error}" th:text="${error}" role="alert"></p>
+<form th:action="@{/signup}" method="post">
+<div class="field"><label for="username">Benutzername</label><input id="username" name="username" th:value="${username}" autocomplete="username" pattern="[a-zA-Z0-9_]{3,50}" minlength="3" maxlength="50" required></div>
+<div class="field"><label for="fullName">Vollständiger Name</label><input id="fullName" name="fullName" th:value="${fullName}" autocomplete="name" maxlength="255" required></div>
+<div class="field"><label for="role">Rolle</label><select id="role" name="role" required><option value="" disabled th:selected="${selectedRole == null}">Rolle auswählen</option><option th:each="roleOption : ${roles}" th:value="${roleOption.name()}" th:text="${#strings.replace(roleOption.name(), '_', ' ')}" th:selected="${selectedRole == roleOption.name()}"></option></select></div>
+<div class="field"><label for="password">Passwort</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="12" required><small>Mindestens 12 Zeichen.</small></div>
+<div class="field"><label for="confirmPassword">Passwort bestätigen</label><input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required></div>
+<button type="submit">Konto erstellen</button>
+</form>
+<p class="card-footer">Schon registriert? <a th:href="@{/login}">Zur Anmeldung</a></p>
+</section></main>
+</body>
+</html>
