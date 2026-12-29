@@ -8,9 +8,16 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 @ControllerAdvice
 public class NavigationModelAdvice {
+    @ModelAttribute("isLoggedIn")
+    boolean isLoggedIn(Authentication authentication) {
+        return authentication != null && authentication.isAuthenticated()
+                && !"anonymousUser".equals(authentication.getPrincipal());
+    }
+
     @ModelAttribute("menuItems")
     List<NavigationItem> menuItems(Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated()) return List.of();
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) return List.of();
         String role = authentication.getAuthorities().stream()
                 .map(authority -> authority.getAuthority())
                 .filter(authority -> authority.startsWith("ROLE_"))
@@ -19,13 +26,13 @@ public class NavigationModelAdvice {
         return switch (role) {
             case "REQUIREMENTS_ENGINEER" -> List.of(new NavigationItem("Anforderungen", "/requirements"));
             case "TEST_DESIGNER" -> List.of(new NavigationItem("Anforderungen", "/requirements"),
-                    new NavigationItem("Testfälle", "/test-cases"));
-            case "TEST_MANAGER" -> List.of(new NavigationItem("Testfälle", "/test-cases"),
-                    new NavigationItem("Testläufe", "/test-runs"));
-            case "TESTER" -> List.of(new NavigationItem("Testdurchführung", "/execution"));
+                    new NavigationItem("Testf?lle", "/test-cases"));
+            case "TEST_MANAGER" -> List.of(new NavigationItem("Testf?lle", "/test-cases"),
+                    new NavigationItem("Testl?ufe", "/test-runs"));
+            case "TESTER" -> List.of(new NavigationItem("Testdurchf?hrung", "/execution"));
             case "ADMIN" -> List.of(new NavigationItem("Anforderungen", "/requirements"),
-                    new NavigationItem("Testfälle", "/test-cases"), new NavigationItem("Testläufe", "/test-runs"),
-                    new NavigationItem("Testdurchführung", "/execution"));
+                    new NavigationItem("Testf?lle", "/test-cases"), new NavigationItem("Testl?ufe", "/test-runs"),
+                    new NavigationItem("Testdurchf?hrung", "/execution"));
             default -> List.of();
         };
     }

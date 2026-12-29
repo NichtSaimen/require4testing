@@ -11,6 +11,8 @@
     <nav class="site-nav" aria-label="Hauptnavigation">
         <a class="nav-link" th:each="item : ${menuItems}" th:href="@{${item.href}}" th:text="${item.label}"></a>
     </nav>
+    <form class="header-logout" th:if="${isLoggedIn}" th:action="@{/logout}" method="post">
+        <button class="header-logout-button" type="submit">Abmelden</button>
+    </form>
 </header>
 </html>
-
