@@ -1,6 +1,64 @@
 <!DOCTYPE html>
 <html lang="de" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Testläufe')}"></head>
-<body><header th:replace="~{fragments :: header}"></header>
-<main class="wide"><section class="card placeholder-card"><p class="eyebrow">Arbeitsbereich</p><h1>Testläufe</h1><p class="subtitle">Hier entsteht die Verwaltung der Testläufe.</p></section></main>
+<head th:replace="~{fragments :: head('Testl&auml;ufe')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="wide requirements-page">
+    <section class="page-intro"><p class="eyebrow">Testmanagement</p><h1>Testl&auml;ufe</h1>
+        <p class="subtitle">Testl&auml;ufe anlegen, zuweisen und verwalten.</p></section>
+    <p class="notice success" th:if="${success}" th:text="${success}" role="status"></p>
+    <p class="notice error" th:if="${error}" th:text="${error}" role="alert"></p>
+
+<section class="card requirement-form-card manager-run-form">
+        <h2 th:text="${editingTestRun == null ? 'Testlauf anlegen' : 'Testlauf bearbeiten'}">Testlauf anlegen</h2>
+        <form th:action="${editingTestRun == null ? '/test-runs' : '/test-runs/' + editingTestRun.id}" method="post" class="requirement-form">
+            <div class="field"><label for="name">Name *</label>
+                <input id="name" name="name" maxlength="255" required th:value="${editingTestRun == null ? '' : editingTestRun.name}"></div>
+            <div class="field"><label for="testerId">Tester *</label>
+                <select id="testerId" name="testerId" required>
+                    <option value="">Tester ausw&auml;hlen</option>
+                    <option th:each="tester : ${testers}" th:value="${tester.id}" th:text="${tester.fullName + ' (' + tester.username + ')'}"
+                            th:selected="${editingTestRun != null and editingTestRun.tester.id == tester.id}"></option>
+                </select>
+            </div>
+            <div class="field case-selection"><label for="testCaseIds">Testf&auml;lle *</label>
+                <select id="testCaseIds" name="testCaseIds" multiple required size="6">
+                    <option th:each="testCase : ${existingTestCases}" th:value="${testCase.id}"
+                            th:text="${testCase.title + ' - ' + testCase.requirement.title}"
+                            th:selected="${editingCaseIds.contains(testCase.id)}"></option>
+                </select>
+                <small>Mehrere Testf&auml;lle mit Strg (Windows) oder Cmd (Mac) ausw&auml;hlen.</small>
+            </div>
+            <button type="submit" th:text="${editingTestRun == null ? 'Testlauf speichern' : 'Aenderungen speichern'}">Testlauf speichern</button>
+            <a class="cancel-edit" th:if="${editingTestRun != null}" th:href="@{/test-runs}">Bearbeitung abbrechen</a>
+        </form>
+        <p class="form-hint">Ersteller und Erstellzeit werden automatisch eingetragen. Neue Ausf&uuml;hrungen starten mit OPEN.</p>
+    </section>
+
+    <section class="requirements-list">
+        <div class="list-heading"><div><p class="eyebrow">&Uuml;bersicht</p><h2>Bestehende Testl&auml;ufe</h2></div>
+            <span class="result-count" th:text="${testRunRows.size()} + ' Testl&auml;ufe'"></span></div>
+        <form class="filter-form run-filter" th:action="@{/test-runs}" method="get">
+            <div class="field search-field"><label for="q">Testlauf suchen</label><input id="q" name="q" th:value="${q}" placeholder="Name"></div>
+            <button type="submit">Filtern</button><a class="clear-filter" th:href="@{/test-runs}">Zur&uuml;cksetzen</a>
+        </form>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Tester</th><th>Testf&auml;lle</th><th>Erstellt von</th><th>Erstellt am</th><th>Aktion</th></tr></thead>
+            <tbody>
+            <tr th:if="${testRunRows.isEmpty()}"><td colspan="6" class="empty-state">Noch keine Testl&auml;ufe vorhanden.</td></tr>
+            <tr th:each="row : ${testRunRows}">
+                <td class="requirement-title" th:text="${row.testRun.name}"></td>
+                <td th:text="${row.testRun.tester.fullName}"></td>
+                <td><span th:each="testCase, stat : ${row.testCases}" th:text="${testCase.title + (stat.last ? '' : ', ')}"></span></td>
+                <td th:text="${row.testRun.createdBy.fullName}"></td>
+                <td class="date-cell" th:text="${row.testRun.createdAtDisplay}"></td>
+                <td><a class="row-action" th:href="@{/test-runs(edit=${row.testRun.id})}">Bearbeiten</a></td>
+            </tr>
+            </tbody>
+        </table></div>
+    </section>
+</main>
 </body></html>
+
+
+

@@ -87,4 +87,18 @@ public class TestCaseService {
     private String normalize(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
+
+    @Transactional
+    public TestCase assignTester(Long testCaseId, Long testerId) {
+        TestCase testCase = testCases.findById(testCaseId)
+                .orElseThrow(() -> new IllegalArgumentException("Test case was not found."));
+        Account tester = null;
+        if (testerId != null) {
+            tester = accounts.findById(testerId)
+                    .filter(account -> account.getRole() == Role.TESTER)
+                    .orElseThrow(() -> new IllegalArgumentException("Assignee must be a Tester."));
+        }
+        testCase.assignTo(tester);
+        return testCase;
+    }
 }

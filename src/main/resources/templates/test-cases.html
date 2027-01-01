@@ -4,18 +4,45 @@
 <body>
 <header th:replace="~{fragments :: header}"></header>
 <main class="wide requirements-page">
-    <section class="page-intro"><p class="eyebrow">Test Design</p><h1>Testf?lle</h1>
-        <p class="subtitle">Testf?lle an Anforderungen kn?pfen, zuweisen und pflegen.</p></section>
+    <section class="page-intro"><p class="eyebrow">Test Design</p><h1>Testf&auml;lle</h1>
+        <p class="subtitle" th:if="${canEditTestCases}">Testf&auml;lle an Anforderungen kn&uuml;pfen und pflegen.</p>
+        <p class="subtitle" th:if="${canAssignTestCases and !canEditTestCases}">Bestehende Testf&auml;lle den Testern zuweisen.</p>
+    </section>
     <p class="notice success" th:if="${success}" th:text="${success}" role="status"></p>
     <p class="notice error" th:if="${error}" th:text="${error}" role="alert"></p>
-    <section class="card requirement-form-card">
+
+    <section class="requirements-list manager-assignments" th:if="${canAssignTestCases}">
+        <div class="list-heading"><div><p class="eyebrow">Zuweisung</p><h2>Testf&auml;lle und Tester</h2></div>
+            <span class="result-count" th:text="${existingTestCases.size()} + ' Testf&auml;lle'"></span></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Testfall</th><th>Anforderung</th><th>Erstellt von</th><th>Assigned to</th></tr></thead>
+            <tbody>
+            <tr th:if="${existingTestCases.isEmpty()}"><td colspan="4" class="empty-state">Noch keine Testf&auml;lle vorhanden.</td></tr>
+            <tr th:each="testCase : ${existingTestCases}">
+                <td class="requirement-title" th:text="${testCase.title}"></td>
+                <td th:text="${testCase.requirement.title}"></td>
+                <td th:text="${testCase.createdBy.fullName}"></td>
+                <td><form class="assignment-form" th:action="@{/test-cases/{id}/assignment(id=${testCase.id})}" method="post">
+                    <select name="testerId" aria-label="Tester zuweisen">
+                        <option value="">Nicht zugewiesen</option>
+                        <option th:each="tester : ${testers}" th:value="${tester.id}"
+                                th:text="${tester.fullName + ' (' + tester.username + ')'}"
+                                th:selected="${testCase.assignedTo != null and testCase.assignedTo.id == tester.id}"></option>
+                    </select>
+                    <button class="small-button" type="submit">Speichern</button>
+                </form></td>
+            </tr>
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="card requirement-form-card" th:if="${canEditTestCases}">
         <h2 th:text="${editingTestCase == null ? 'Neuer Testfall' : 'Testfall bearbeiten'}">Neuer Testfall</h2>
         <form th:action="${editingTestCase == null ? '/test-cases' : '/test-cases/' + editingTestCase.id}" method="post" class="requirement-form">
             <div class="field"><label for="requirementId">Zugeh&ouml;rige Anforderung *</label>
                 <select id="requirementId" name="requirementId" required>
                     <option value="">Anforderung ausw&auml;hlen</option>
-                    <option th:each="requirement : ${requirements}" th:value="${requirement.id}"
-                            th:text="${requirement.title}"
+                    <option th:each="requirement : ${requirements}" th:value="${requirement.id}" th:text="${requirement.title}"
                             th:selected="${editingTestCase != null and editingTestCase.requirement.id == requirement.id}"></option>
                 </select>
             </div>
@@ -29,28 +56,25 @@
                             th:selected="${editingTestCase != null and editingTestCase.assignedTo != null and editingTestCase.assignedTo.id == designer.id}"></option>
                 </select>
             </div>
-            <div class="field"><label for="steps">Schritte</label>
-                <textarea id="steps" name="steps" rows="4" th:text="${editingTestCase == null ? '' : editingTestCase.steps}"></textarea></div>
-            <div class="field"><label for="expectedResult">Erwartetes Ergebnis</label>
-                <textarea id="expectedResult" name="expectedResult" rows="4" th:text="${editingTestCase == null ? '' : editingTestCase.expectedResult}"></textarea></div>
-            <button type="submit" th:text="${editingTestCase == null ? 'Testfall speichern' : '&Auml;nderungen speichern'}">Testfall speichern</button>
+            <div class="field"><label for="steps">Schritte</label><textarea id="steps" name="steps" rows="4" th:text="${editingTestCase == null ? '' : editingTestCase.steps}"></textarea></div>
+            <div class="field"><label for="expectedResult">Erwartetes Ergebnis</label><textarea id="expectedResult" name="expectedResult" rows="4" th:text="${editingTestCase == null ? '' : editingTestCase.expectedResult}"></textarea></div>
+            <button type="submit" th:text="${editingTestCase == null ? 'Testfall speichern' : 'Aenderungen speichern'}">Testfall speichern</button>
             <a class="cancel-edit" th:if="${editingTestCase != null}" th:href="@{/test-cases}">Bearbeitung abbrechen</a>
         </form>
         <p class="form-hint">Ersteller wird automatisch aus deinem angemeldeten Konto &uuml;bernommen.</p>
     </section>
-    <section class="requirements-list">
+
+    <section class="requirements-list" th:if="${canEditTestCases}">
         <div class="list-heading"><div><p class="eyebrow">&Uuml;bersicht</p><h2>Alle Testf&auml;lle</h2></div>
             <span class="result-count" th:text="${testCases.size()} + ' Eintr&auml;ge'"></span></div>
         <form class="filter-form test-case-filter" th:action="@{/test-cases}" method="get">
             <div class="field search-field"><label for="q">Suche</label><input id="q" name="q" th:value="${q}" placeholder="Titel, Schritte oder Ergebnis"></div>
             <div class="field"><label for="filter-requirement">Anforderung</label>
                 <select id="filter-requirement" name="requirementId"><option value="">Alle</option>
-                    <option th:each="requirement : ${requirements}" th:value="${requirement.id}" th:text="${requirement.title}"
-                            th:selected="${requirementId == requirement.id}"></option>
+                    <option th:each="requirement : ${requirements}" th:value="${requirement.id}" th:text="${requirement.title}" th:selected="${requirementId == requirement.id}"></option>
                 </select></div>
             <div class="field"><label for="filter-assignee">Zuweisung</label>
-                <select id="filter-assignee" name="assignmentFilter">
-                    <option value="">Alle</option><option value="unassigned">Nicht zugewiesen</option>
+                <select id="filter-assignee" name="assignmentFilter"><option value="">Alle</option><option value="unassigned">Nicht zugewiesen</option>
                     <option th:each="designer : ${designers}" th:value="${designer.id}" th:text="${designer.fullName}"></option>
                 </select></div>
             <button type="submit">Filtern</button><a class="clear-filter" th:href="@{/test-cases}">Zur&uuml;cksetzen</a>
@@ -60,12 +84,9 @@
             <tbody>
             <tr th:if="${testCases.isEmpty()}"><td colspan="7" class="empty-state">Keine Testf&auml;lle gefunden.</td></tr>
             <tr th:each="testCase : ${testCases}">
-                <td class="requirement-title" th:text="${testCase.title}"></td>
-                <td th:text="${testCase.requirement.title}"></td>
-                <td class="description-cell" th:text="${testCase.steps ?: '-'}"></td>
-                <td class="description-cell" th:text="${testCase.expectedResult ?: '-'}"></td>
-                <td th:text="${testCase.createdBy.fullName}"></td>
-                <td th:text="${testCase.assignedTo != null ? testCase.assignedTo.fullName : '-'}"></td>
+                <td class="requirement-title" th:text="${testCase.title}"></td><td th:text="${testCase.requirement.title}"></td>
+                <td class="description-cell" th:text="${testCase.steps ?: '-'}"></td><td class="description-cell" th:text="${testCase.expectedResult ?: '-'}"></td>
+                <td th:text="${testCase.createdBy.fullName}"></td><td th:text="${testCase.assignedTo != null ? testCase.assignedTo.fullName : '-'}"></td>
                 <td><a class="row-action" th:href="@{/test-cases(edit=${testCase.id})}">Bearbeiten</a></td>
             </tr>
             </tbody>

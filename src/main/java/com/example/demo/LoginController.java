@@ -16,9 +16,6 @@ public class LoginController {
         return "home";
     }
 
-    @GetMapping("/test-runs")
-    String testRuns() { return "test-runs"; }
-
     @GetMapping("/execution")
     String execution() { return "execution"; }
 }

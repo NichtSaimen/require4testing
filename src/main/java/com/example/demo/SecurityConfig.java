@@ -29,7 +29,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/login", "/signup", "/error", "/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
                         .requestMatchers(HttpMethod.POST, "/requirements", "/requirements/**").hasAnyRole("REQUIREMENTS_ENGINEER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/test-cases/*/assignment").hasAnyRole("TEST_MANAGER", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/test-cases", "/test-cases/**").hasAnyRole("TEST_DESIGNER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/test-runs", "/test-runs/**").hasAnyRole("TEST_MANAGER", "ADMIN")
                         .requestMatchers("/requirements").hasAnyRole("REQUIREMENTS_ENGINEER", "TEST_DESIGNER", "ADMIN")
                         .requestMatchers("/test-cases").hasAnyRole("TEST_DESIGNER", "TEST_MANAGER", "ADMIN")
                         .requestMatchers("/test-runs").hasAnyRole("TEST_MANAGER", "ADMIN")
@@ -40,6 +42,7 @@ public class SecurityConfig {
                 .build();
     }
 }
+
 
 
 

@@ -28,6 +28,8 @@ public class TestCaseController {
                 @RequestParam(required = false) Long edit,
                 Model model) {
         model.addAttribute("testCases", service.search(q, requirementId, assignmentFilter));
+        model.addAttribute("existingTestCases", service.search(null, null, null));
+        model.addAttribute("testers", accounts.findAllByRoleOrderByFullNameAsc(Role.TESTER));
         model.addAttribute("requirements", requirements.findAllByOrderByCreatedAtDesc());
         model.addAttribute("designers", accounts.findAllByRoleOrderByFullNameAsc(Role.TEST_DESIGNER));
         model.addAttribute("q", q);
@@ -77,4 +79,17 @@ public class TestCaseController {
             throw new IllegalArgumentException("Titel ist erforderlich und darf maximal 200 Zeichen lang sein.");
         }
     }
+
+    @PostMapping("/test-cases/{id}/assignment")
+    String assignTester(@PathVariable Long id, @RequestParam(required = false) Long testerId,
+                        RedirectAttributes redirectAttributes) {
+        try {
+            service.assignTester(id, testerId);
+            redirectAttributes.addFlashAttribute("success", "Tester-Zuweisung wurde gespeichert.");
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute("error", exception.getMessage());
+        }
+        return "redirect:/test-runs";
+    }
 }
+

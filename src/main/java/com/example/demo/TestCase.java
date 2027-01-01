@@ -50,6 +50,8 @@ public class TestCase {
         this.expectedResult = expectedResult;
     }
 
+    public void assignTo(Account tester) { this.assignedTo = tester; }
+
     public Long getId() { return id; }
     public Requirement getRequirement() { return requirement; }
     public Account getCreatedBy() { return createdBy; }
@@ -58,3 +60,4 @@ public class TestCase {
     public String getSteps() { return steps; }
     public String getExpectedResult() { return expectedResult; }
 }
+
